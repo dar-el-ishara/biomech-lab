@@ -16,7 +16,7 @@ delAtt:function(i){if(Lab.d.atts.length>1){Lab.d.atts.splice(i,1);save();route()
 addPh:function(){Lab.d.ph.push('مرحلة '+(Lab.d.ph.length+1));save();route()},
 ren:function(i,v){Lab.d.ph[i]=v;save()},renAtt:function(i,v){Lab.d.atts[i].name=v;save()},
 val:function(a,p,j){var v=Lab.d.atts[a].v[p+'_'+j];return (v===undefined||v===''||isNaN(v))?null:v},
-chart:function(){var j=Lab.jsel,ph=Lab.d.ph,cols=['#0f766e','#e4572e','#264de4','#9b59b6','#d4a017'];var all=[];Lab.d.atts.forEach(function(a,ai){ph.forEach(function(_,pi){var v=Lab.val(ai,pi,j);if(v!==null)all.push(v)})});
+chart:function(){var j=Lab.jsel,ph=Lab.d.ph,cols=['#7cb7ff','#e4572e','#a78bfa','#9b59b6','#d4a017'];var all=[];Lab.d.atts.forEach(function(a,ai){ph.forEach(function(_,pi){var v=Lab.val(ai,pi,j);if(v!==null)all.push(v)})});
  if(!all.length)return '<p class="mut">أدخل قيمًا لرسم المخطط.</p>';var mn=Math.min.apply(null,all.concat([0])),mx=Math.max.apply(null,all.concat([10]));var W=320,H=170,L=34,B=24,T=10;function X(i){return L+(ph.length>1?i*(W-L-10)/(ph.length-1):(W-L)/2)}function Y(v){return T+(mx-v)*(H-T-B)/(mx-mn||1)}
  var s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--ink)"><line x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+(H-B)+'" stroke="currentColor"/><line x1="'+L+'" y1="'+Y(0)+'" x2="'+(W-5)+'" y2="'+Y(0)+'" stroke="currentColor" stroke-dasharray="3"/><text x="2" y="'+(T+8)+'" font-size="9" fill="currentColor">'+Math.round(mx)+'°</text><text x="2" y="'+(H-B)+'" font-size="9" fill="currentColor">'+Math.round(mn)+'°</text>';
  ph.forEach(function(p,i){s+='<text x="'+X(i)+'" y="'+(H-8)+'" font-size="8" text-anchor="middle" fill="currentColor">'+(i+1)+'</text>'});
