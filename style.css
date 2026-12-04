@@ -44,3 +44,19 @@ video,canvas{max-width:100%}
 
 .ic{vertical-align:-.2em;margin:0 .15em}
 ::selection{background:var(--acc);color:#000}
+
+/* exercise step illustrations */
+.step{display:flex;align-items:center;gap:10px;background:rgba(255,138,61,.07);border:1px solid var(--line);border-radius:12px;padding:6px 8px;margin:8px 0}
+.snum{flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:var(--pri);color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;line-height:1}
+.sfig{flex:0 0 118px;width:118px;margin:0;text-align:center}
+.sfig svg{width:118px;height:auto;display:block;background:#12151b;border:1px solid var(--line);border-radius:10px}
+.stxt{flex:1;font-size:15px;line-height:1.7}
+@media(max-width:380px){.sfig{flex:0 0 88px;width:88px}.sfig svg{width:88px}}
+
+/* exercise animation + video row */
+.animrow{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.animbox{flex:1 1 190px;min-width:170px}
+.exanim svg{width:100%;max-width:230px;height:auto;display:block;margin:0 auto;background:#12151b;border:1px solid var(--line);border-radius:12px}
+.exanim.paused{opacity:.85}
+.vidbox{flex:1 1 130px;min-width:130px;background:rgba(124,183,255,.07);border:1px solid var(--line);border-radius:12px;padding:8px}
+.vidbox b{color:var(--pri)}
