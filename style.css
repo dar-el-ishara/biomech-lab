@@ -171,3 +171,5 @@ body.dark .introcta{background:linear-gradient(to top,var(--bg) 70%,rgba(20,22,2
 body{text-align:right}
 p,li,td,th,blockquote{text-align:right}
 .introBrand,.introTitle,.card h2,.fig,.tile.sec{text-align:center}
+
+.cnt{font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.5}
