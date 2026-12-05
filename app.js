@@ -4,6 +4,7 @@ var $=function(s){return document.querySelector(s)};
 var ARD=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function toAr(s){return s.replace(/[0-9]/g,function(d){return ARD[+d]})}
 function arCnt(n){return (+n===0)?'صفر':toAr(String(n))}
+function pctTxt(n){n=Math.round(n);return (n===0?'صفر':toAr(String(n)))+'\u066A'}
 function skipDig(el){return !!(el.closest&&el.closest('.en,bdi,code,svg,.eq,.fx,#qin,textarea,script,style,[dir=ltr]'))}
 var _dgBusy=false;
 function arDigits(root){
@@ -272,11 +273,11 @@ var Tu={go:function(){var q=norm($('#tq').value);var ws=q.split(/[^\u0621-\u064A
  $('#tr').innerHTML=res.length?res.map(function(r){return '<div class="card"><b>'+r.t+'</b><p>'+(r.x.length>260?r.x.slice(0,260)+'...':r.x)+'</p><a href="'+r.h+'">افتح ›</a></div>'}).join(''):'<div class="warn">لم أجد إجابة في محتوى التطبيق. جرب كلمات مختلفة أو راجع المصادر.</div>'}};
 Tu.q=function(b){var el=document.getElementById('tq');el.value=b.textContent;Tu.go()};
 /* ---------- progress ---------- */
-R.progress=function(){var p=P();var h='<h2>سجل التقدم</h2><div class="card"><b>إتمام المنهج: <span class="cnt">'+(totalPct()===0?'صفر':totalPct())+'%</span></b>'+bar(totalPct())+'<p class="mut"><span class="cnt">'+arCnt(LESSONS.filter(function(l){return isDone(l.id)}).length)+' من '+toAr(String(LESSONS.length))+'</span> درسًا</p></div>';
- h+='<div class="card"><h3>الوحدات</h3><div class="sc"><table><tr><th>الوحدة</th><th>الإكمال</th><th>آخر اختبار</th></tr>'+UNITS.map(function(u){var r=p.results.filter(function(x){return x.k==='unit'&&x.ref===u.id}).pop();return '<tr><td><a href="#/unit/'+u.id+'">'+u.id+'. '+u.t+'</a></td><td>'+unitPct(u.id)+'%</td><td>'+(r?r.pct+'%':'-')+'</td></tr>'}).join('')+'</table></div></div>';
+R.progress=function(){var p=P();var h='<h2>سجل التقدم</h2><div class="card"><b>إتمام المنهج: <span class="cnt">'+pctTxt(totalPct())+'</span></b>'+bar(totalPct())+'<p class="mut"><span class="cnt">'+arCnt(LESSONS.filter(function(l){return isDone(l.id)}).length)+' من '+toAr(String(LESSONS.length))+'</span> درسًا</p></div>';
+ h+='<div class="card"><h3>الوحدات</h3><div class="sc"><table><tr><th>الوحدة</th><th>الإكمال</th><th>آخر اختبار</th></tr>'+UNITS.map(function(u){var r=p.results.filter(function(x){return x.k==='unit'&&x.ref===u.id}).pop();return '<tr><td><a href="#/unit/'+u.id+'">'+u.id+'. '+u.t+'</a></td><td>'+pctTxt(unitPct(u.id))+'</td><td>'+(r?pctTxt(r.pct):'-')+'</td></tr>'}).join('')+'</table></div></div>';
  var weak=[];UNITS.forEach(function(u){var sc=unitLessons(u.id).map(function(l){return p.lessons[l.id]&&p.lessons[l.id].score}).filter(function(x){return x!=null});var r=p.results.filter(function(x){return x.k==='unit'&&x.ref===u.id}).pop();var m=sc.length?sc.reduce(function(a,b){return a+b},0)/sc.length:null;if((m!=null&&m<70)||(r&&r.pct<70))weak.push(u)});
  h+='<div class="card"><h3>نقاط الضعف</h3>'+(weak.length?'<ul>'+weak.map(function(u){return '<li><a href="#/unit/'+u.id+'">'+u.t+'</a></li>'}).join('')+'</ul>':'<p class="mut">لا توجد نقاط ضعف مسجلة حتى الآن.</p>')+'</div>';
- var fin=p.results.filter(function(x){return x.k==='final'}).pop();h+='<div class="card"><h3>الاختبار الشامل</h3><p>'+(fin?'آخر نتيجة: '+fin.pct+'%':'لم تجربه بعد')+' <a class="b" href="#/quiz/final">ابدأ</a></p></div>';
+ var fin=p.results.filter(function(x){return x.k==='final'}).pop();h+='<div class="card"><h3>الاختبار الشامل</h3><p>'+(fin?'آخر نتيجة: '+pctTxt(fin.pct):'لم تجربه بعد')+' <a class="b" href="#/quiz/final">ابدأ</a></p></div>';
  h+='<div class="card"><h3>سجل التحليل العملي</h3>'+(p.analyses.length?p.analyses.map(function(a){return '<div>• '+esc(a.title)+' - '+new Date(a.ts).toLocaleDateString('ar-EG')+'</div>'}).join(''):'<p class="mut">لا يوجد. استخدم معمل الحركة وسجل تحليلًا.</p>')+'</div>';
  var goals=[];var nl=LESSONS.filter(function(l){return !isDone(l.id)}).slice(0,3);nl.forEach(function(l){goals.push('<a href="#/lesson/'+l.id+'">إتمام الدرس '+l.id+': '+l.t+'</a>')});if(!fin)goals.push('اجتياز الاختبار الشامل');h+='<div class="card"><h3>الأهداف القادمة</h3><ul>'+goals.map(function(g){return '<li>'+g+'</li>'}).join('')+'</ul></div>';
  if(p.cert){h+='<div class="card" style="text-align:center;border:3px double var(--pri)"><h2>🎓 شهادة إتمام داخلية</h2><p>تشهد منصة Biomechanics Motion Lab بأن</p><h2>'+esc(p.cert.name)+'</h2><p>أتم دروس المنهج كاملة واجتاز الاختبار الشامل بنسبة '+p.cert.pct+'% بتاريخ '+new Date(p.cert.ts).toLocaleDateString('ar-EG')+'</p><p class="mut">شهادة داخلية للتطبيق وليست شهادة أكاديمية معتمدة.</p></div>'}
