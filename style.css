@@ -157,3 +157,8 @@ video,canvas{max-width:100%}
 .abt a{color:var(--pri);text-decoration:underline}
 ::selection{background:var(--acc);color:#fff}
 @media print{header,.noprint,button{display:none!important}body{background:#fff;color:#000}h2,h3{color:#b00020}.card{break-inside:avoid}}
+
+/* intro screen */
+.introcta{position:sticky;bottom:0;padding:10px 0 calc(12px + env(safe-area-inset-bottom));margin-top:6px;background:linear-gradient(to top,var(--bg) 70%,rgba(246,241,231,0))}
+.introcta .b{width:100%;font-size:1.05rem;padding:14px}
+body.dark .introcta{background:linear-gradient(to top,var(--bg) 70%,rgba(20,22,26,0))}
