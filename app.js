@@ -172,12 +172,12 @@ R.home=function(){var last=P().last&&lesson(P().last);var next=LESSONS.filter(fu
  if(cont)h+='<div class="card"><b>استكمال آخر درس</b><p>'+cont.id+' - '+cont.t+'</p><a class="b" href="#/lesson/'+cont.id+'">'+(isDone(cont.id)?'مراجعة الدرس':'ابدأ / تابع')+'</a></div>';
  else h+='<div class="card"><b>أحسنت! أكملت كل الدروس.</b> <a class="b" href="#/quiz/final">الاختبار الشامل</a></div>';
  var SEC=[['lesson/6.3','motion','كيف تحدث الحركة؟','من المخ إلى العضلة إلى الأرض','#c8102e'],
-  ['path','path','المنهج',arN(13)+' وحدة و'+arN(LESSONS.length)+' درسًا','#8b0a1e'],
+  ['path','path','المنهج',arN(13)+' وحدة و'+arN(LESSONS.length)+' درسًا','#c8102e'],
   ['lab','lab','معمل الحركة','تحليل يدوي بالقياسات','#ea580c'],
   ['formulas','calc','القوانين والحاسبات',arN(FORMULAS.length)+' قانونًا بحاسبة','#d97706'],
   ['exercises','dumb','مكتبة التمارين',arN(EXERCISES.length)+' تمرينًا بالرسوم','#b45309'],
   ['quiz','quiz','الاختبارات','لكل وحدة واختبار شامل','#9a3412'],
-  ['hub/foot','ball','كرة القدم','ميكانيكا الأداء والتسديد','#e11d48'],
+  ['hub/foot','ball','كرة القدم','ميكانيكا الأداء والتسديد','#c8102e'],
   ['hub/perf','chart','تحليل الأداء','أدوات وقياسات','#c8102e'],
   ['hub/inj','band','الإصابات والتأهيل','أنماط الحركة والوقاية','#9a3412'],
   ['progress','medal','سجل التقدم','نتائج ونقاط ضعف','#b45309'],
