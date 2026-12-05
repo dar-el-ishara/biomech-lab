@@ -1,5 +1,6 @@
-/* Biomechanics Motion Lab - app engine. Data is stored locally on the device (localStorage). */
+/* Biomechanics Motion Lab - app.js (design: Testing Pro reference, owner decision Dec 5) */
 var $=function(s){return document.querySelector(s)};
+function arN(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function en(s){return '<span class="en">'+esc(s)+'</span>'}
 /* ---------- local database ---------- */
@@ -27,10 +28,36 @@ function printPage(){if(window.Android&&Android.print){Android.print()}else wind
 function fx(t){var tk=String(t).split(' '),out=[],g=[];function fl(){if(!g.length)return;var j=g.join(' '),m=j.match(/[.,،؛:!؟)]+$/),tail='';if(m&&!/\)$/.test(j)||(m&&/[.,،؛:!؟]$/.test(j))){tail=j.match(/[.,،؛:!؟]+$/)?j.match(/[.,،؛:!؟]+$/)[0]:'';j=j.slice(0,j.length-tail.length)}if(/=|[×÷]/.test(j)&&j.length>2)out.push('<bdi dir="ltr" class="en">'+j+'</bdi>'+tail);else out.push(g.join(' '));g=[]}
  tk.forEach(function(w){if(/[\u0600-\u06FF]/.test(w)){fl();out.push(w)}else g.push(w)});fl();return out.join(' ')}
 /* ---------- routing ---------- */
+/* ---------- drawn SVG icons (no emoji, no icon font) ---------- */
+var ICO={
+ motion:'<path d="M3 17c3-8 6-8 9-2s6 6 9-2"/>',
+ path:'<path d="M4 5h9l3 3v11H4z"/><path d="M7 9h6M7 13h6"/>',
+ lab:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>',
+ calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h.01M8 16h2M12 16h2"/>',
+ dumb:'<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>',
+ quiz:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',
+ ball:'<circle cx="12" cy="12" r="9"/><path d="M12 8l4 3-1.5 4.5h-5L8 11z"/>',
+ chart:'<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>',
+ band:'<rect x="2" y="9" width="20" height="6" rx="3" transform="rotate(-35 12 12)"/><path d="M10 10l4 4"/>',
+ medal:'<circle cx="12" cy="15" r="5"/><path d="M8 3l4 6 4-6M12 13v4"/>',
+ link:'<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/>',
+ text:'<path d="M5 19L12 4l7 15M8 14h8"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>'
+};
+function sic(k,c){return '<svg class="sic" viewBox="0 0 24 24" stroke="'+c+'" aria-hidden="true">'+ICO[k]+'</svg>'}
+var TITLE={home:'معمل الميكانيكا الحيوية',path:'المنهج',unit:'الوحدة',lesson:'الدرس',lab:'معمل الحركة',formulas:'القوانين والحاسبات',exercises:'التمارين',quiz:'الاختبارات',hub:'أقسام التطبيق',sources:'المصادر',progress:'سجل التقدم',tutor:'المساعد المحلي',glossary:'المصطلحات',settings:'الإعدادات'};
 var NAV=[['home','الرئيسية'],['path','المنهج'],['lab','معمل الحركة'],['formulas','القوانين'],['exercises','التمارين'],['quiz','الاختبارات'],['hub/foot','كرة القدم'],['hub/perf','تحليل الأداء'],['hub/inj','الإصابات والتأهيل'],['sources','المصادر'],['progress','تقدمي'],['tutor','المساعد'],['glossary','المصطلحات'],['settings','الإعدادات']];
 function route(){var h=location.hash.replace(/^#\/?/,'')||'home';var p=h.split('/');var r=p[0];
- $('#nav').innerHTML=NAV.map(function(n){return '<a href="#/'+n[0]+'" class="'+(n[0].split('/')[0]===r&&(r!=='hub'||n[0]===h)?'on':'')+'">'+n[1]+'</a>'}).join('');
- var f=R[r]||R.home;$('#app').innerHTML=f(p.slice(1));window.scrollTo(0,0);if(R.after&&R.after[r])R.after[r](p.slice(1))}
+ var f=R[r]||R.home;$('#app').innerHTML=f(p.slice(1));
+ var tt=TITLE[r]||TITLE.home;
+ if(r==='unit'&&UNITS[+p[1]-1])tt='الوحدة '+p[1];
+ else if(r==='lesson'){var _l=lesson(p[1]);if(_l)tt='الدرس '+_l.id}
+ else if(r==='exercises'&&p[1]){var _e=EXERCISES.filter(function(x){return x.id===p[1]})[0];if(_e)tt=_e.n}
+ else if(r==='quiz')tt=p[1]==='final'?'الاختبار الشامل':(p[1]==='unit'?'اختبار الوحدة '+(p[2]||''):'الاختبارات');
+ else if(r==='hub'){var _h=NAV.filter(function(n){return n[0]===h})[0];if(_h)tt=_h[1]}
+ $('#htitle').textContent=tt;
+ window.scrollTo(0,0);if(R.after&&R.after[r])R.after[r](p.slice(1))}
 window.addEventListener('hashchange',route);
 var R={};R.after={};
 R.after.exercises=function(a){if(a&&a[0])EXAnim.start('exanim',a[0])};
@@ -39,7 +66,22 @@ R.home=function(){var last=P().last&&lesson(P().last);var next=LESSONS.filter(fu
  var h='<div class="card"><h2>أهلًا '+esc(DB.users[DB.cur].name)+'</h2><p>منصة تعليمية وتطبيقية للميكانيكا الحيوية وتحليل الحركة الرياضية، من الصفر إلى المستوى المتقدم، مع تركيز على كرة القدم والوقاية من الإصابات.</p><p class="mut">إتمام المنهج: '+totalPct()+'%</p>'+bar(totalPct())+'</div>';
  if(cont)h+='<div class="card"><b>استكمال آخر درس</b><p>'+cont.id+' - '+cont.t+'</p><a class="b" href="#/lesson/'+cont.id+'">'+(isDone(cont.id)?'مراجعة الدرس':'ابدأ / تابع')+'</a></div>';
  else h+='<div class="card"><b>أحسنت! أكملت كل الدروس.</b> <a class="b" href="#/quiz/final">الاختبار الشامل</a></div>';
- h+='<div class="grid">'+[['path','📚 المسارات التعليمية','13 وحدة و'+LESSONS.length+' درسًا'],['lab','🎥 معمل تحليل الحركة','تحليل يدوي بالقياسات والفيديو'],['formulas','🧮 القوانين والحاسبات',FORMULAS.length+' قانونًا بحاسبة'],['exercises','🏋️ مكتبة التمارين',EXERCISES.length+' تمرينًا'],['quiz','📝 الاختبارات','لكل وحدة واختبار شامل'],['hub/foot','⚽ تطبيقات كرة القدم','دروس وتمارين مرتبطة'],['hub/perf','📈 تحليل الأداء','أدوات وقياسات'],['hub/inj','🩹 الإصابات والتأهيل','أنماط الحركة والوقاية'],['progress','🏅 سجل التقدم','نتائج ونقاط ضعف'],['sources','🔗 المصادر المجانية',SOURCES.length+' مصدرًا بروابط حقيقية'],['tutor','🤖 المساعد المحلي','يبحث في محتوى التطبيق'],['glossary','🔤 المصطلحات','إنجليزي / عربي / نطق']].map(function(t){return '<a class="tile" href="#/'+t[0]+'"><b>'+t[1]+'</b><span class="mut">'+t[2]+'</span></a>'}).join('')+'</div>';
+ var SEC=[['lesson/6.3','motion','كيف تحدث الحركة؟','من المخ إلى العضلة إلى الأرض','#c8102e'],
+  ['path','path','المنهج',arN(13)+' وحدة و'+arN(LESSONS.length)+' درسًا','#8b0a1e'],
+  ['lab','lab','معمل الحركة','تحليل يدوي بالقياسات','#ea580c'],
+  ['formulas','calc','القوانين والحاسبات',arN(FORMULAS.length)+' قانونًا بحاسبة','#d97706'],
+  ['exercises','dumb','مكتبة التمارين',arN(EXERCISES.length)+' تمرينًا بالرسوم','#b45309'],
+  ['quiz','quiz','الاختبارات','لكل وحدة واختبار شامل','#9a3412'],
+  ['hub/foot','ball','كرة القدم','ميكانيكا الأداء والتسديد','#e11d48'],
+  ['hub/perf','chart','تحليل الأداء','أدوات وقياسات','#c8102e'],
+  ['hub/inj','band','الإصابات والتأهيل','أنماط الحركة والوقاية','#9a3412'],
+  ['progress','medal','سجل التقدم','نتائج ونقاط ضعف','#b45309'],
+  ['sources','link','المصادر المجانية',arN(SOURCES.length)+' مصدرًا بروابط','#475569'],
+  ['tutor','chat','المساعد المحلي','يبحث في محتوى التطبيق','#d97706'],
+  ['glossary','text','المصطلحات','إنجليزي / عربي / نطق','#475569'],
+  ['settings','gear','الإعدادات','الاسم والنسخ الاحتياطي','#475569']];
+ h+='<div class="grid">'+SEC.map(function(t){return '<a class="tile sec" style="border-top-color:'+t[4]+'" href="#/'+t[0]+'">'+sic(t[1],t[4])+'<b>'+t[2]+'</b><span class="mut">'+t[3]+'</span></a>'}).join('')+'</div>';
+ h+='<div class="card"><h3>ما هذا التطبيق؟</h3><p>تطبيق تعليمي عربي يشرح <b>الميكانيكا الحيوية</b> أي علم القوى والحركة داخل جسم الإنسان، ويجيب عن سؤال اللاعب الأول: كيف تحدث الحركة في جسمي أصلًا؟ ثم يمضي إلى كل ما يحتاجه المدرب أو اللاعب لفهم الحركة وتحليلها وتطويرها والوقاية من إصابتها.</p><ol class="abt"><li><b>معنى الميكانيكا الحيوية:</b> العلم الذي يطبّق قوانين الميكانيكا على الجسم الحي. <a href="#/lesson/1.1">الدرس: ما هي الميكانيكا الحيوية ولماذا نحتاجها</a></li><li><b>كيف تحدث الحركة:</b> من قرار في المخ إلى إشارة عصبية إلى انقباض عضلي إلى عزم على المفصل إلى دفع في الأرض. <a href="#/lesson/6.3">الدرس: من الإشارة العصبية إلى الحركة الكاملة</a></li><li><b>معلومات كاملة عن الحركة:</b> أنواع الحركة، السرعة والعجلة، القوة والكتلة والزخم، الطاقة والشغل، مركز الثقل والاتزان، قوانين نيوتن، العزم والروافع. <a href="#/unit/2">الوحدات 2 و3 و4 و5</a></li></ol><p class="mut">13 وحدة، '+LESSONS.length+' درسًا، '+FORMULAS.length+' قانونًا بحاسبة، '+EXERCISES.length+' تمرينًا بالرسوم والحركة، '+SOURCES.length+' مصدرًا مجانيًا موثقًا. يعمل بدون إنترنت بعد أول تحميل.</p></div>';
  h+='<div class="warn">تنبيه: هذا التطبيق تعليمي ولا يقدم تشخيصًا طبيًا. لا يوجد في هذا الإصدار تحليل آلي للفيديو: القياس يدوي بالكامل.</div>';return h};
 /* ---------- path & units ---------- */
 R.path=function(){return '<h2>المسارات التعليمية</h2>'+UNITS.map(function(u){var ls=unitLessons(u.id);return '<a class="tile" style="margin:8px 0" href="#/unit/'+u.id+'"><b>الوحدة '+u.id+': '+u.t+'</b> '+en(u.en)+'<div class="mut">'+ls.length+' دروس - '+unitPct(u.id)+'%</div>'+bar(unitPct(u.id))+'</a>'}).join('')};
@@ -50,7 +92,8 @@ R.unit=function(a){var id=+a[0],u=UNITS[id-1];var h='<h2>الوحدة '+id+': '+
 var LS={};
 R.lesson=function(a){var l=lesson(a[0]);if(!l)return 'الدرس غير موجود';
  P().last=l.id;save();
- var h='<div class="card"><span class="tag">الوحدة '+l.u+'</span> <span class="tag">درس '+l.id+'</span><h2>'+l.t+'</h2>'+en(l.en)+'<h3>🎯 أهداف التعلم</h3><ul>'+l.goals.map(function(g){return '<li>'+g+'</li>'}).join('')+'</ul></div>';
+ var _w=l.body.map(function(b){return b[1]}).join(' ').split(/\s+/).length;
+ var h='<div class="card"><span class="tag">الوحدة '+l.u+'</span> <span class="tag">درس '+l.id+'</span><h2>'+l.t+'</h2>'+en(l.en)+'<p class="stats">طول الدرس: '+_w+' كلمة · مصطلحات: '+l.terms.length+' · أسئلة: '+l.quiz.length+' · مراجع الوحدة في صفحة المصادر</p>'+'<h3>🎯 أهداف التعلم</h3><ul>'+l.goals.map(function(g){return '<li>'+g+'</li>'}).join('')+'</ul></div>';
  h+='<div class="card"><h3>📖 الشرح التدريجي</h3>'+l.body.map(function(b){return '<h3>'+b[0]+'</h3><p>'+fx(b[1])+'</p>'}).join('')+figSVG(l.fig)+'<div id="simp"></div><button class="b alt" onclick="LS.simple(\''+l.id+'\')">لم أفهم؟ اشرح بطريقة أبسط</button></div>';
  h+='<div class="card"><h3>🔤 المصطلحات والنطق</h3><div class="sc"><table><tr><th>English</th><th>العربية</th><th>النطق</th></tr>'+l.terms.map(function(t){return '<tr><td>'+en(t[0])+'</td><td>'+t[1]+'</td><td>'+t[2]+'</td></tr>'}).join('')+'</table></div></div>';
  h+='<div class="card"><div class="box ok"><b>🏠 مثال من الحياة اليومية</b><br>'+fx(l.daily)+'</div><div class="box"><b>⚽ مثال من كرة القدم</b><br>'+fx(l.foot)+'</div><div class="box ok"><b>🛠 تطبيق عملي</b><br>'+fx(l.practice)+'</div></div>';
@@ -107,7 +150,7 @@ var exCat='all';
 R.exercises=function(a){
  if(a[0]){var e=EXERCISES.filter(function(x){return x.id===a[0]})[0];
   var h='<a href="#/exercises">‹ المكتبة</a><div class="card"><h2>'+e.n+'</h2>'+en(e.en)+'<p><span class="tag">'+CATS[e.cat]+'</span><span class="tag">'+e.lvl+'</span></p><h3>الهدف الميكانيكي</h3><p>'+e.goal+'</p><h3>العضلات والمفاصل</h3><p>'+e.mus+'</p></div>';
-  var vb=e.video?'<div class="vidbox"><b>فيديو توضيحي</b><p class="mut">'+esc(e.video.ch)+'<br>'+esc(e.video.t)+'</p><a class="b" target="_blank" rel="noopener" href="'+e.video.u+'">شاهد الفيديو ↗</a><p class="mut" style="font-size:12px">يفتح على يوتيوب ويحتاج إنترنت. تم التحقق منه أثناء البناء.</p></div>':'<div class="vidbox"><b>فيديو توضيحي</b><p class="mut">لا يوجد فيديو تحققت من أنه يعمل ويطابق التمرين، لذلك لا يوجد رابط.</p></div>';
+  var vb=e.video?'<div class="vidbox"><b>فيديو توضيحي</b><p class="mut">مقطع من يوتيوب يشرح أداء هذا التمرين. تحققت أثناء البناء من أنه يعمل ومن أنه يطابق التمرين.</p><a class="b" target="_blank" rel="noopener" href="'+e.video.u+'">شاهد الفيديو ↗</a><p class="mut" style="font-size:12px">يفتح خارج التطبيق، ويحتاج اتصالًا بالإنترنت.</p></div>':'<div class="vidbox"><b>فيديو توضيحي</b><p class="mut">لا يوجد فيديو تحققت من أنه يعمل ويطابق التمرين، لذلك لا يوجد رابط.</p></div>';
   h+='<div class="card"><h3>حركة التمرين</h3><div class="animrow"><div class="animbox"><div id="exanim" class="exanim"></div><button class="b alt" onclick="EXAnim.toggle()">إيقاف / تشغيل الحركة</button></div>'+vb+'</div><p class="mut">الحركة مرسومة داخل التطبيق وتُحاكي تسلسل الخطوات، تعمل بدون إنترنت.</p></div>';
   h+='<div class="card"><h3>طريقة الأداء: خطوة بخطوة بالصور</h3>';
   h+=e.steps.map(function(s,i){return '<div class="step"><div class="snum">'+(i+1)+'</div>'+stepFig(e.id,i)+'<div class="stxt">'+s+'</div></div>'}).join('');
@@ -126,7 +169,13 @@ R.glossary=function(){var all=[];LESSONS.forEach(function(l){l.terms.forEach(fun
  return '<h2>المصطلحات ('+all.length+')</h2><p><input id="gq" placeholder="ابحث..." oninput="Gl.f()" style="width:100%"></p><div class="sc"><table id="gt"><tr><th>English</th><th>العربية</th><th>النطق</th><th>درس</th></tr>'+all.map(function(t){return '<tr><td>'+en(t[0])+'</td><td>'+t[1]+'</td><td>'+t[2]+'</td><td><a href="#/lesson/'+t[3]+'">'+t[3]+'</a></td></tr>'}).join('')+'</table></div>'};
 var Gl={f:function(){var q=norm($('#gq').value);document.querySelectorAll('#gt tr').forEach(function(r,i){if(i)r.style.display=norm(r.textContent).indexOf(q)>=0?'':'none'})}};
 /* ---------- tutor (local keyword search, not AI) ---------- */
-R.tutor=function(){return '<h2>المساعد المحلي</h2><div class="warn">هذا بحث ذكي بالكلمات داخل محتوى التطبيق (دروس، قوانين، تمارين، مصطلحات). ليس نموذج ذكاء اصطناعي ولا يعمل بالإنترنت، وإذا لم يجد إجابة سيقول ذلك.</div><p><input id="tq" placeholder="اسأل: ما هو الدفع؟ كيف أحسب العزم؟" style="width:100%" onkeydown="if(event.key===\'Enter\')Tu.go()"></p><button class="b" onclick="Tu.go()">ابحث</button><div id="tr"></div>'};
+R.tutor=function(){var tq=['ما هي الميكانيكا الحيوية؟','كيف تحدث الحركة في الجسم؟','كيف أحسب العزم؟','ما هو الدفع؟','ما الفرق بين السرعة والعجلة؟','كيف أحسب مركز الثقل والاتزان؟','ما هو انقباض لامركزي؟','كيف أحسب قوة رد فعل الأرض؟','ما هو قانون نيوتن الثالث؟','كيف أقاس زاوية الركبة؟','ما هي السلسلة الحركية؟','كيف أحسب الشغل والقدرة؟'];var th=0;LESSONS.forEach(function(l){th+=l.terms.length});
+ var h='<h2>المساعد المحلي</h2><div class="warn">هذا بحث ذكي بالكلمات داخل محتوى التطبيق (دروس، قوانين، تمارين، مصطلحات). ليس نموذج ذكاء اصطناعي ولا يعمل بالإنترنت، وإذا لم يجد إجابة سيقول ذلك.</div>';
+ h+='<div class="card"><h3>اسأل سؤالك</h3><p><input id="tq" placeholder="اكتب سؤالك هنا: ما هو الدفع؟ كيف أحسب العزم؟" style="width:100%" onkeydown="if(event.key===\'Enter\')Tu.go()"></p><button class="b" onclick="Tu.go()">ابحث في المحتوى</button><div id="tr"></div></div>';
+ h+='<div class="card"><h3>أسئلة جاهزة بضغطة</h3><div class="chips">'+tq.map(function(q){return '<button class="chip" onclick="Tu.q(this)">'+q+'</button>'}).join('')+'</div></div>';
+ h+='<div class="card"><h3>ماذا يبحث فيه؟</h3><ul><li>'+LESSONS.length+' درسًا كاملة الشرح ('+UNITS.length+' وحدة)</li><li>'+th+' مصطلحًا علميًا بالعربي والنطق</li><li>'+FORMULAS.length+' قانونًا بشرحه ومعناه</li><li>'+EXERCISES.length+' تمرينًا بأهدافها وخطواتها</li></ul><p class="mut">كل النتائج من محتوى التطبيق نفسه وتفتح على الدرس أو القانون الأصلي.</p></div>';
+ h+='<div class="card"><h3>لو لم يجد إجابة</h3><p>جرّب كلمة واحدة قوية (مثل: العزم، الدفع، الاتزان) بدل جملة طويلة، أو افتح <a href="#/glossary">المصطلحات</a> وابحث بالعربي، أو راجع <a href="#/sources">المصادر المجانية</a> الموثقة.</p></div>';
+ return h};
 var Tu={go:function(){var q=norm($('#tq').value);var ws=q.split(/[^\u0621-\u064Aa-z0-9]+/).filter(function(w){return w.length>1&&['ما','ماذا','هو','هي','كيف','في','من','على','الي','عن','لماذا','متي','اين'].indexOf(w)<0});if(!ws.length){$('#tr').innerHTML='اكتب سؤالك.';return}
  var res=[];function sc(text){var n=norm(text),s=0;ws.forEach(function(w){var w2=w.replace(/^(ال|وال|بال|لل)/,'');if(n.indexOf(w2)>=0)s+=2;if(n.indexOf(w)>=0)s+=1});return s}
  LESSONS.forEach(function(l){l.body.forEach(function(b){var s=sc(b[0])*2+sc(b[1]);if(s>0)res.push({s:s,t:'درس '+l.id+': '+b[0],x:b[1],h:'#/lesson/'+l.id})});l.terms.forEach(function(t){var s=sc(t[0]+' '+t[1])*3;if(s>0)res.push({s:s,t:'مصطلح: '+t[0]+' = '+t[1],x:'النطق: '+t[2],h:'#/lesson/'+l.id})})});
@@ -134,6 +183,7 @@ var Tu={go:function(){var q=norm($('#tq').value);var ws=q.split(/[^\u0621-\u064A
  EXERCISES.forEach(function(e){var s=sc(e.n+' '+e.en+' '+e.goal);if(s>0)res.push({s:s,t:'تمرين: '+e.n,x:e.goal,h:'#/exercises/'+e.id})});
  res.sort(function(a,b){return b.s-a.s});res=res.slice(0,5);
  $('#tr').innerHTML=res.length?res.map(function(r){return '<div class="card"><b>'+r.t+'</b><p>'+(r.x.length>260?r.x.slice(0,260)+'...':r.x)+'</p><a href="'+r.h+'">افتح ›</a></div>'}).join(''):'<div class="warn">لم أجد إجابة في محتوى التطبيق. جرب كلمات مختلفة أو راجع المصادر.</div>'}};
+Tu.q=function(b){var el=document.getElementById('tq');el.value=b.textContent;Tu.go()};
 /* ---------- progress ---------- */
 R.progress=function(){var p=P();var h='<h2>سجل التقدم</h2><div class="card"><b>إتمام المنهج: '+totalPct()+'%</b>'+bar(totalPct())+'<p class="mut">'+LESSONS.filter(function(l){return isDone(l.id)}).length+' من '+LESSONS.length+' درسًا</p></div>';
  h+='<div class="card"><h3>الوحدات</h3><div class="sc"><table><tr><th>الوحدة</th><th>الإكمال</th><th>آخر اختبار</th></tr>'+UNITS.map(function(u){var r=p.results.filter(function(x){return x.k==='unit'&&x.ref===u.id}).pop();return '<tr><td><a href="#/unit/'+u.id+'">'+u.id+'. '+u.t+'</a></td><td>'+unitPct(u.id)+'%</td><td>'+(r?r.pct+'%':'-')+'</td></tr>'}).join('')+'</table></div></div>';
@@ -147,7 +197,11 @@ R.progress=function(){var p=P();var h='<h2>سجل التقدم</h2><div class="c
  h+='<p class="noprint"><button class="b" onclick="printPage()">طباعة / حفظ PDF</button><button class="b alt" onclick="shareText(Rep.text())">مشاركة التقرير نصًا</button></p>';return h};
 var Rep={text:function(){var p=P();var t='تقرير تقدم - Biomechanics Motion Lab\nالمتعلم: '+DB.users[DB.cur].name+'\nإتمام المنهج: '+totalPct()+'%\n';UNITS.forEach(function(u){t+='وحدة '+u.id+' ('+u.t+'): '+unitPct(u.id)+'%\n'});return t}};
 /* ---------- settings ---------- */
-R.settings=function(){var us=Object.keys(DB.users);return '<h2>الإعدادات</h2><div class="card"><h3>المتعلمون (على هذا الجهاز)</h3><select id="us" onchange="St.sw(this.value)">'+us.map(function(u){return '<option value="'+u+'"'+(u===DB.cur?' selected':'')+'>'+esc(DB.users[u].name)+'</option>'}).join('')+'</select><p><input id="nn" placeholder="اسم متعلم جديد"><button class="b" onclick="St.add()">إضافة</button><button class="b alt" onclick="St.ren()">تغيير اسمي الحالي</button></p></div><div class="card"><b>فتح الدروس</b><p class="mut">كل الدروس والوحدات مفتوحة من البداية بدون قفل. الاختبارات اختيارية للتدريب.</p></div><div class="card"><h3>نسخ احتياطي</h3><p class="mut">البيانات محفوظة محليًا على هذا الجهاز فقط. لا توجد قاعدة بيانات سحابية. احتفظ بنسخة احتياطية.</p><button class="b" onclick="shareText(JSON.stringify(DB))">مشاركة / نسخ النسخة الاحتياطية</button><textarea id="imp" placeholder="الصق نسخة احتياطية هنا للاستعادة"></textarea><button class="b alt" onclick="St.imp()">استعادة</button></div><div class="card"><h3>ما يتطلب خدمة خارجية</h3><p>لا توجد ميزة تحتاج مفتاح API. فتح المصادر يحتاج اتصالًا بالإنترنت. باقي التطبيق يعمل بدون اتصال.</p></div>'};
+R.settings=function(){var us=Object.keys(DB.users);return '<h2>الإعدادات</h2><div class="card"><h3>المتعلمون (على هذا الجهاز)</h3><select id="us" onchange="St.sw(this.value)">'+us.map(function(u){return '<option value="'+u+'"'+(u===DB.cur?' selected':'')+'>'+esc(DB.users[u].name)+'</option>'}).join('')+'</select><p><input id="nn" placeholder="اسم متعلم جديد"><button class="b" onclick="St.add()">إضافة</button><button class="b alt" onclick="St.ren()">تغيير اسمي الحالي</button></p></div><div class="card"><b>فتح الدروس</b><p class="mut">كل الدروس والوحدات مفتوحة من البداية بدون قفل. الاختبارات اختيارية للتدريب.</p></div><div class="card"><h3>نسخ احتياطي</h3><p class="mut">البيانات محفوظة محليًا على هذا الجهاز فقط. لا توجد قاعدة بيانات سحابية. احتفظ بنسخة احتياطية.</p><button class="b" onclick="shareText(JSON.stringify(DB))">مشاركة / نسخ النسخة الاحتياطية</button><textarea id="imp" placeholder="الصق نسخة احتياطية هنا للاستعادة"></textarea><button class="b alt" onclick="St.imp()">استعادة</button></div><div class="card"><h3>المظهر</h3><p class="mut">الوضع الافتراضي فاتح كريمي، والوضع الليلي متاح بنفس الألوان.</p><button class="b alt" onclick="toggleTheme()">تبديل الوضع الليلي / الفاتح</button></div><div class="card"><h3>عن التطبيق</h3><p>معمل الميكانيكا الحيوية: تطبيق عربي يشرح معنى الميكانيكا الحيوية، وكيف تحدث الحركة في جسم اللاعب من الإشارة العصبية إلى دفع القدم في الأرض، ثم يعطي معلومات كاملة عن الحركة: أنواعها، وقياساتها، وقواها وطاقتها، واتزانها، وقوانين نيوتن، وعزومها وروافعها، مع تطبيقها في كرة القدم وتحليل الأداء والإصابات والتأهيل.</p><p class="mut">13 وحدة، '+LESSONS.length+' درسًا، '+FORMULAS.length+' قانونًا، '+EXERCISES.length+' تمرينًا، '+SOURCES.length+' مصدرًا. النسخة تعليمية وليست تشخيصًا طبيًا.</p></div><div class="card"><h3>ما يتطلب خدمة خارجية</h3><p>لا توجد ميزة تحتاج مفتاح API. فتح المصادر يحتاج اتصالًا بالإنترنت. باقي التطبيق يعمل بدون اتصال.</p></div>'};
 var St={sw:function(u){DB.cur=u;save();route()},add:function(){var n=$('#nn').value.trim();if(!n)return;var id='u'+Date.now();DB.users[id]={name:n};DB.cur=id;save();route()},ren:function(){var n=prompt('الاسم الجديد',DB.users[DB.cur].name);if(n){DB.users[DB.cur].name=n;save();route()}},imp:function(){try{var d=JSON.parse($('#imp').value);if(!d.users||!d.data)throw 0;DB=d;save();location.reload()}catch(e){alert('النسخة غير صالحة')}}};
 /* ---------- theme & init ---------- */
-(function(){if(localStorage.getItem('bml_dark')==='1')document.body.classList.add('dark');$('#thm').onclick=function(){document.body.classList.toggle('dark');localStorage.setItem('bml_dark',document.body.classList.contains('dark')?'1':'0')};route()})();
+function toggleTheme(){document.body.classList.toggle('dark');localStorage.setItem('bml_dark',document.body.classList.contains('dark')?'1':'0');route()}
+(function(){if(localStorage.getItem('bml_dark')==='1')document.body.classList.add('dark');
+ $('#hbk').onclick=function(){if(history.length>1)history.back();else location.hash='#/home'};
+ $('#hhm').onclick=function(){location.hash='#/home'};
+ route()})();
