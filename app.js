@@ -35,15 +35,15 @@ function wrapIso(t){
   var m=/^\s*/.exec(s)[0].length, e=s.length-/\s*$/.exec(s)[0].length;
   if(e>m)spans.push([m,e]);
  }else{
-  var rx=/([\u0660-\u06690-9]+(?:[^\u0600-\u06FFA-Za-z]*[\u0660-\u06690-9]+)+)/g, mm;
+  var rx=/([\u0660-\u06690-9]+(?:[^\u0600-\u06FFA-Za-z]*[\u0660-\u06690-9]+)+|[\u0660-\u06690-9]+[\u066A%]|[\u066A%][\u0660-\u06690-9]+)/g, mm;
   while((mm=rx.exec(s)))spans.push([mm.index,mm.index+mm[1].length]);
  }
  if(!spans.length)return;
  var frag=document.createDocumentFragment(), last=0;
  spans.forEach(function(sp){
   if(sp[0]>last)frag.appendChild(document.createTextNode(s.slice(last,sp[0])));
-  var b=document.createElement('bdi'); if(!/[\u0600-\u06FF]/.test(s))b.setAttribute('dir','ltr');
-  b.style.unicodeBidi='isolate';
+  var b=document.createElement('bdi'); b.setAttribute('dir','ltr');
+  b.style.direction='ltr'; b.style.unicodeBidi='isolate-override';
   b.textContent=s.slice(sp[0],sp[1]); frag.appendChild(b); last=sp[1];
  });
  if(last<s.length)frag.appendChild(document.createTextNode(s.slice(last)));
