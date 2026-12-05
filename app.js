@@ -62,6 +62,23 @@ function markCnt(root){
  }
 }
 new MutationObserver(function(){markCnt(document.body)}).observe(document.body,{childList:true,subtree:true});
+/* ---------- no Arabic-Indic digit below 18px (5 and 0 look alike when small) ---------- */
+var _msBusy=false;
+function minNumSize(root){
+ if(_msBusy)return; _msBusy=true;
+ try{
+  var app=document.getElementById('app')||root;
+  var els=app.querySelectorAll('*');
+  for(var i=0;i<els.length;i++){
+   var e=els[i];
+   if(e.children.length>2)continue;
+   if(!/[\u0660-\u0669]/.test(e.textContent||''))continue;
+   var fs=parseFloat(getComputedStyle(e).fontSize);
+   if(fs<18)e.style.fontSize='18px';
+  }
+ }finally{_msBusy=false}
+}
+new MutationObserver(function(){minNumSize(document.body)}).observe(document.body,{childList:true,subtree:true});
 
 /* ---------- unique-sentence word count (honest number) ---------- */
 function uniqWords(l){
@@ -136,7 +153,7 @@ function sic(k,c){return '<svg class="sic" viewBox="0 0 24 24" stroke="'+c+'" ar
 var TITLE={home:'معمل الميكانيكا الحيوية',path:'المنهج',unit:'الوحدة',lesson:'الدرس',lab:'معمل الحركة',formulas:'القوانين والحاسبات',exercises:'التمارين',quiz:'الاختبارات',hub:'أقسام التطبيق',sources:'المصادر',progress:'سجل التقدم',tutor:'المساعد المحلي',glossary:'المصطلحات',settings:'الإعدادات'};
 var NAV=[['home','الرئيسية'],['path','المنهج'],['lab','معمل الحركة'],['formulas','القوانين'],['exercises','التمارين'],['quiz','الاختبارات'],['hub/foot','كرة القدم'],['hub/perf','تحليل الأداء'],['hub/inj','الإصابات والتأهيل'],['sources','المصادر'],['progress','تقدمي'],['tutor','المساعد'],['glossary','المصطلحات'],['settings','الإعدادات']];
 function route(){var h=location.hash.replace(/^#\/?/,'')||'home';var p=h.split('/');var r=p[0];
- var f=(r==='intro')?showIntro:(R[r]||R.home);$('#app').innerHTML=f(p.slice(1));arDigits(document.body);isoNums(document.body);markCnt(document.body);
+ var f=(r==='intro')?showIntro:(R[r]||R.home);$('#app').innerHTML=f(p.slice(1));arDigits(document.body);isoNums(document.body);markCnt(document.body);minNumSize(document.body);
  var tt=TITLE[r]||TITLE.home;
  if(r==='unit'&&UNITS[+p[1]-1])tt='الوحدة '+p[1];
  else if(r==='lesson'){var _l=lesson(p[1]);if(_l)tt='الدرس '+_l.id}
