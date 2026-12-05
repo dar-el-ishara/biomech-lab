@@ -99,7 +99,7 @@ button.chip,.chip{
 
 /* tables */
 table{width:100%;border-collapse:collapse;font-size:.9rem}
-th,td{border:1px solid var(--line);padding:6px 7px;text-align:center}
+th,td{border:1px solid var(--line);padding:6px 7px;text-align:right}
 th{background:var(--chip);color:var(--ink);font-weight:700}
 td{font-variant-numeric:tabular-nums}
 .sc{overflow-x:auto}
@@ -166,3 +166,8 @@ body.dark .introcta{background:linear-gradient(to top,var(--bg) 70%,rgba(20,22,2
 /* intro brand + title */
 .introBrand{font-size:.76rem;color:var(--mut);text-align:center;letter-spacing:.03em;margin-bottom:4px}
 .introTitle{color:var(--pri);text-align:center;font-size:1.4rem;line-height:1.45;margin:0 0 10px}
+
+/* Arabic text alignment: right, never justify */
+body{text-align:right}
+p,li,td,th,blockquote{text-align:right}
+.introBrand,.introTitle,.card h2,.fig,.tile.sec{text-align:center}
