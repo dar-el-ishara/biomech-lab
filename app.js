@@ -14,6 +14,42 @@ function arDigits(root){
  }finally{_dgBusy=false}
 }
 new MutationObserver(function(){arDigits(document.body)}).observe(document.body,{childList:true,subtree:true});
+/* ---------- bidi isolation: numbers keep their written order in RTL ---------- */
+var _isoBusy=false;
+function isoNums(root){
+ if(_isoBusy)return; _isoBusy=true;
+ try{
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n,list=[];
+  while((n=w.nextNode())){
+   var s=n.nodeValue; if(!s||!s.trim())continue;
+   var el=n.parentElement; if(!el||(el.closest&&el.closest('bdi,svg,script,style,textarea,input')))continue;
+   if(!/[0-9\u0660-\u0669]/.test(s))continue;
+   list.push(n);
+  }
+  list.forEach(function(t){wrapIso(t)});
+ }finally{_isoBusy=false}
+}
+function wrapIso(t){
+ var s=t.nodeValue, el=t.parentElement, spans=[];
+ if(!/[\u0600-\u06FF]/.test(s)){
+  var m=/^\s*/.exec(s)[0].length, e=s.length-/\s*$/.exec(s)[0].length;
+  if(e>m)spans.push([m,e]);
+ }else{
+  var rx=/([\u0660-\u06690-9]+(?:[^\u0600-\u06FFA-Za-z]*[\u0660-\u06690-9]+)+)/g, mm;
+  while((mm=rx.exec(s)))spans.push([mm.index,mm.index+mm[1].length]);
+ }
+ if(!spans.length)return;
+ var frag=document.createDocumentFragment(), last=0;
+ spans.forEach(function(sp){
+  if(sp[0]>last)frag.appendChild(document.createTextNode(s.slice(last,sp[0])));
+  var b=document.createElement('bdi'); if(!/[\u0600-\u06FF]/.test(s))b.setAttribute('dir','ltr');
+  b.style.unicodeBidi='isolate';
+  b.textContent=s.slice(sp[0],sp[1]); frag.appendChild(b); last=sp[1];
+ });
+ if(last<s.length)frag.appendChild(document.createTextNode(s.slice(last)));
+ el.replaceChild(frag,t);
+}
+new MutationObserver(function(){arDigits(document.body);isoNums(document.body)}).observe(document.body,{childList:true,subtree:true});
 
 /* ---------- unique-sentence word count (honest number) ---------- */
 function uniqWords(l){
@@ -25,7 +61,8 @@ function uniqWords(l){
 function arN(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
 /* ---------- APP_INTRO: single constant, easy to replace ---------- */
 var APP_INTRO={
- title:'Biomechanics Motion Lab',
+ brand:'Biomechanics Motion Lab',
+ title:'مختبر الميكانيكا الحيوية للحركة',
  line:'ميكانيكا حيوية لكل لاعب: كيف يتحرك، ولماذا يتحرك بهذه الطريقة.',
  points:[
   ['motion','كيف تحدث الحركة','من قرار في المخ إلى إشارة عصبية ثم انقباض عضلي وعزم على المفصل ودفع في الأرض.'],
@@ -34,7 +71,7 @@ var APP_INTRO={
  ],
  cta:'ابدأ'
 };
-function showIntro(){var h='<div class="card"><h2>'+APP_INTRO.title+'</h2><p>'+APP_INTRO.line+'</p></div><div class="grid">';
+function showIntro(){var h='<div class="card"><div class="introBrand" dir="ltr">'+APP_INTRO.brand+'</div><h2 class="introTitle">'+APP_INTRO.title+'</h2><p>'+APP_INTRO.line+'</p></div><div class="grid">';
  APP_INTRO.points.forEach(function(pt,i){h+='<div class="tile sec" style="border-top-color:var(--pri)'+(i===APP_INTRO.points.length-1?';grid-column:1/-1':'')+'">'+sic(pt[0],'#c8102e')+'<b>'+pt[1]+'</b><span class="mut">'+pt[2]+'</span></div>'});
  h+='</div><div class="introcta"><button class="b" onclick="closeIntro()">'+APP_INTRO.cta+'</button></div>';return h}
 function openIntro(){location.hash='#/intro';route()}
@@ -87,7 +124,7 @@ function sic(k,c){return '<svg class="sic" viewBox="0 0 24 24" stroke="'+c+'" ar
 var TITLE={home:'معمل الميكانيكا الحيوية',path:'المنهج',unit:'الوحدة',lesson:'الدرس',lab:'معمل الحركة',formulas:'القوانين والحاسبات',exercises:'التمارين',quiz:'الاختبارات',hub:'أقسام التطبيق',sources:'المصادر',progress:'سجل التقدم',tutor:'المساعد المحلي',glossary:'المصطلحات',settings:'الإعدادات'};
 var NAV=[['home','الرئيسية'],['path','المنهج'],['lab','معمل الحركة'],['formulas','القوانين'],['exercises','التمارين'],['quiz','الاختبارات'],['hub/foot','كرة القدم'],['hub/perf','تحليل الأداء'],['hub/inj','الإصابات والتأهيل'],['sources','المصادر'],['progress','تقدمي'],['tutor','المساعد'],['glossary','المصطلحات'],['settings','الإعدادات']];
 function route(){var h=location.hash.replace(/^#\/?/,'')||'home';var p=h.split('/');var r=p[0];
- var f=(r==='intro')?showIntro:(R[r]||R.home);$('#app').innerHTML=f(p.slice(1));arDigits(document.body);
+ var f=(r==='intro')?showIntro:(R[r]||R.home);$('#app').innerHTML=f(p.slice(1));arDigits(document.body);isoNums(document.body);
  var tt=TITLE[r]||TITLE.home;
  if(r==='unit'&&UNITS[+p[1]-1])tt='الوحدة '+p[1];
  else if(r==='lesson'){var _l=lesson(p[1]);if(_l)tt='الدرس '+_l.id}
