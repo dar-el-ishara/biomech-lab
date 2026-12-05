@@ -50,6 +50,16 @@ function wrapIso(t){
  el.replaceChild(frag,t);
 }
 new MutationObserver(function(){arDigits(document.body);isoNums(document.body)}).observe(document.body,{childList:true,subtree:true});
+/* ---------- counters/percent: readable size (zero glyph is tiny in Cairo) ---------- */
+function markCnt(root){
+ var els=root.querySelectorAll('#app p, #app td, #app .mut, #app .stat, #app .stats, #app b');
+ for(var i=0;i<els.length;i++){
+  var e=els[i]; if(e.classList.contains('cnt')||e.closest('bdi'))continue;
+  var t=(e.textContent||'').trim();
+  if(/^[\u0660-\u0669]+(?:\.[\u0660-\u0669]+)?\s*[%\u066A]?$/.test(t)||/^[\u0660-\u0669]+\s+من\s+[\u0660-\u0669]+$/.test(t))e.classList.add('cnt');
+ }
+}
+new MutationObserver(function(){markCnt(document.body)}).observe(document.body,{childList:true,subtree:true});
 
 /* ---------- unique-sentence word count (honest number) ---------- */
 function uniqWords(l){
@@ -124,7 +134,7 @@ function sic(k,c){return '<svg class="sic" viewBox="0 0 24 24" stroke="'+c+'" ar
 var TITLE={home:'معمل الميكانيكا الحيوية',path:'المنهج',unit:'الوحدة',lesson:'الدرس',lab:'معمل الحركة',formulas:'القوانين والحاسبات',exercises:'التمارين',quiz:'الاختبارات',hub:'أقسام التطبيق',sources:'المصادر',progress:'سجل التقدم',tutor:'المساعد المحلي',glossary:'المصطلحات',settings:'الإعدادات'};
 var NAV=[['home','الرئيسية'],['path','المنهج'],['lab','معمل الحركة'],['formulas','القوانين'],['exercises','التمارين'],['quiz','الاختبارات'],['hub/foot','كرة القدم'],['hub/perf','تحليل الأداء'],['hub/inj','الإصابات والتأهيل'],['sources','المصادر'],['progress','تقدمي'],['tutor','المساعد'],['glossary','المصطلحات'],['settings','الإعدادات']];
 function route(){var h=location.hash.replace(/^#\/?/,'')||'home';var p=h.split('/');var r=p[0];
- var f=(r==='intro')?showIntro:(R[r]||R.home);$('#app').innerHTML=f(p.slice(1));arDigits(document.body);isoNums(document.body);
+ var f=(r==='intro')?showIntro:(R[r]||R.home);$('#app').innerHTML=f(p.slice(1));arDigits(document.body);isoNums(document.body);markCnt(document.body);
  var tt=TITLE[r]||TITLE.home;
  if(r==='unit'&&UNITS[+p[1]-1])tt='الوحدة '+p[1];
  else if(r==='lesson'){var _l=lesson(p[1]);if(_l)tt='الدرس '+_l.id}
@@ -261,7 +271,7 @@ var Tu={go:function(){var q=norm($('#tq').value);var ws=q.split(/[^\u0621-\u064A
  $('#tr').innerHTML=res.length?res.map(function(r){return '<div class="card"><b>'+r.t+'</b><p>'+(r.x.length>260?r.x.slice(0,260)+'...':r.x)+'</p><a href="'+r.h+'">افتح ›</a></div>'}).join(''):'<div class="warn">لم أجد إجابة في محتوى التطبيق. جرب كلمات مختلفة أو راجع المصادر.</div>'}};
 Tu.q=function(b){var el=document.getElementById('tq');el.value=b.textContent;Tu.go()};
 /* ---------- progress ---------- */
-R.progress=function(){var p=P();var h='<h2>سجل التقدم</h2><div class="card"><b>إتمام المنهج: '+totalPct()+'%</b>'+bar(totalPct())+'<p class="mut">'+LESSONS.filter(function(l){return isDone(l.id)}).length+' من '+LESSONS.length+' درسًا</p></div>';
+R.progress=function(){var p=P();var h='<h2>سجل التقدم</h2><div class="card"><b>إتمام المنهج: <span class="cnt">'+totalPct()+'%</span></b>'+bar(totalPct())+'<p class="mut">'+LESSONS.filter(function(l){return isDone(l.id)}).length+' من '+LESSONS.length+' درسًا</p></div>';
  h+='<div class="card"><h3>الوحدات</h3><div class="sc"><table><tr><th>الوحدة</th><th>الإكمال</th><th>آخر اختبار</th></tr>'+UNITS.map(function(u){var r=p.results.filter(function(x){return x.k==='unit'&&x.ref===u.id}).pop();return '<tr><td><a href="#/unit/'+u.id+'">'+u.id+'. '+u.t+'</a></td><td>'+unitPct(u.id)+'%</td><td>'+(r?r.pct+'%':'-')+'</td></tr>'}).join('')+'</table></div></div>';
  var weak=[];UNITS.forEach(function(u){var sc=unitLessons(u.id).map(function(l){return p.lessons[l.id]&&p.lessons[l.id].score}).filter(function(x){return x!=null});var r=p.results.filter(function(x){return x.k==='unit'&&x.ref===u.id}).pop();var m=sc.length?sc.reduce(function(a,b){return a+b},0)/sc.length:null;if((m!=null&&m<70)||(r&&r.pct<70))weak.push(u)});
  h+='<div class="card"><h3>نقاط الضعف</h3>'+(weak.length?'<ul>'+weak.map(function(u){return '<li><a href="#/unit/'+u.id+'">'+u.t+'</a></li>'}).join('')+'</ul>':'<p class="mut">لا توجد نقاط ضعف مسجلة حتى الآن.</p>')+'</div>';
